@@ -38,7 +38,7 @@ flowchart TB
     end
 
     subgraph L1["L1 / OPERATING SYSTEM"]
-        ZOS["Z-OS 1.3.0 Isolation<br/>long mode / 4-level paging<br/>ring-3 / VFS / TCP-IP / GUI"]
+        ZOS["Z-OS 1.6.0 Isolation<br/>long mode / 4-level paging<br/>ring-3 / VFS / TCP-IP / GUI"]
     end
 
     subgraph L2["L2 / STORAGE AND INFERENCE"]
@@ -69,7 +69,7 @@ flowchart TB
 
 **真正的耦合点**
 
-闭环发生在 L3。MiniDB 保存提示词，TinyGPT-C 在同一进程内完成推理，结果写回 MiniDB，RISC-V-Emu 中的 guest 再通过 ECALL 1024 从同一数据库读回。Z-OS 从另一侧提供内核级证据：分页、ring-3、系统调用与网络栈都能在 QEMU 中由 441 项检查逐条断言。
+闭环发生在 L3。MiniDB 保存提示词，TinyGPT-C 在同一进程内完成推理，结果写回 MiniDB，RISC-V-Emu 中的 guest 再通过 ECALL 1024 从同一数据库读回。Z-OS 从另一侧提供内核级证据：分页、ring-3、系统调用与网络栈都能在 QEMU 中由 513 项检查逐条断言。
 
 ---
 
@@ -91,15 +91,15 @@ flowchart TB
 
 ### 02 Z-OS
 
-`L1 OPERATING SYSTEM` `C + NASM` `x86_64` `441/441 PASS`
+`L1 OPERATING SYSTEM` `C + NASM` `x86_64` `513/513 PASS`
 
-BIOS 两阶段引导进入 long mode 的 x86_64 裸机内核。1.3.0 代号 Isolation。它不是 Linux 的替代品，而是把隔离、调度、存储、网络与图形逐层做成可验证的工程基座。
+BIOS 两阶段引导进入 long mode 的 x86_64 裸机内核。1.6.0 代号 Isolation。它不是 Linux 的替代品，而是把隔离、调度、存储、网络与图形逐层做成可验证的工程基座。
 
 - **MMU 与隔离**：4 级页表、每进程 PML4、共享内核高半区、完整 W^X（零 RWX 页）、SMEP/SMAP、堆 KASLR、ring-3 ELF64 进程。
 - **调度与 POSIX 原语**：抢占式内核线程、时间片用户进程、fork 续点、阻塞 wait、信号、凭据、描述符表、select 与非阻塞 socket。
 - **存储与网络**：ATA PIO、持久化 ZFS 镜像、VFS/ramfs；e1000、ARP/IPv4/ICMP/UDP/TCP/DHCP/DNS/HTTP 与 socket 系统调用。
 - **图形**：800x600x32 framebuffer、compositor、窗口管理、8x16 点阵字体、PS/2 鼠标、桌面 shell。
-- **验证**：441 项内核自检全通过；boot、storage、network、tcp、internet、platform、hardening、desktop 分阶段 QEMU 断言。
+- **验证**：513 项内核自检全通过；boot、storage、network、tcp、internet、platform、hardening、desktop 分阶段 QEMU 断言。
 - **边界**：开发质量，不是生产系统；KPTI、内核镜像 KASLR、SMP、POSIX ABI、按需分页、动态链接仍在路线图。
 
 [Repository](https://github.com/doujiaozh/Z-OS) · [Verification Ledger](https://github.com/doujiaozh/Z-OS/blob/main/docs/VERIFICATION.md)
@@ -171,7 +171,7 @@ Windows 7 上从零实现的持久化 KV 引擎。C++17 核心，C API 对外，
 
 | 系统 | 工作负载 | 实测 | 条件 | 结果类型 |
 | --- | --- | --- | --- | --- |
-| Z-OS | 内核自检 | 441 / 441 | QEMU 7.0.0 / 256 MiB | PASS |
+| Z-OS | 内核自检 | 513 / 513 | QEMU 7.0.0 / 256 MiB | PASS |
 | Z-OS | 引导镜像 | 1,474,560 B | 1.44 MiB floppy / 32-sector stage2 | PASS |
 | MiniDB | 10k 随机读写 / 64 KiB memtable | 5,180 ops/s | 13 次刷盘 / 4 次压缩 | PASS |
 | MiniDB | 10k 随机读写 / 4 MiB memtable | 212,734 ops/s | 同一负载 | PASS |
@@ -276,3 +276,15 @@ OmniMatrix 聚合文档与仓库内容采用 MIT。六个子项目分别维护�
 <div align="center">
 <sub>OMNIMATRIX / doujiaozh / 2026</sub>
 </div>
+
+## Extended Z-Universe
+
+| Project | Domain | Highlights |
+| --- | --- | --- |
+| Z-Lang | Compiler | Self-hosting compiler, RISC-V M extension, fixed-point SHA-256 bootstrap |
+| GhostGPU | RTL GPU | Pure Verilog, 64 concurrent MACs, 8x8 rasterization, VCD waveform |
+| gpu-portability-kit | Static analysis | CUDA assumption scanner, backend profiles, SARIF 2.1.0 |
+| win-disk-reclaim | System tool | Whitelist disk scanner, admin hints, recycle bin API |
+
+Z-OS v1.6.0 Isolation: https://github.com/doujiaozh/Z-OS/releases/tag/v1.6.0
+
