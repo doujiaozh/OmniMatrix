@@ -288,3 +288,9 @@ OmniMatrix 聚合文档与仓库内容采用 MIT。六个子项目分别维护�
 
 Z-OS v1.6.0 Isolation: https://github.com/doujiaozh/Z-OS/releases/tag/v1.6.0
 
+### Video Demos
+
+- [Z-OS 64 位操作系统](https://www.bilibili.com/video/BV1nBUYzKEkd)
+- [Z-Lang 自举编译器](https://www.bilibili.com/video/BV1zGUzz7EVz/)
+- [GhostGPU 纯 Verilog GPU](https://www.bilibili.com/video/BV1htUzzTEZZ/)
+
